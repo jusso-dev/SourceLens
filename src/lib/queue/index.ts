@@ -92,14 +92,16 @@ export function getMaintenanceQueue(): Queue<MaintenanceJobData> {
 }
 
 export async function registerMaintenanceJobs(): Promise<void> {
-  await getMaintenanceQueue().add(
-    "audit-prune",
-    { type: "audit-prune" },
+  await getMaintenanceQueue().upsertJobScheduler(
+    "audit-prune-daily",
+    { pattern: "0 3 * * *" },
     {
-      jobId: "audit-prune-daily",
-      repeat: { pattern: "0 3 * * *" },
-      removeOnComplete: { age: 24 * 3600, count: 30 },
-      removeOnFail: { age: 7 * 24 * 3600 },
+      name: "audit-prune",
+      data: { type: "audit-prune" },
+      opts: {
+        removeOnComplete: { age: 24 * 3600, count: 30 },
+        removeOnFail: { age: 7 * 24 * 3600 },
+      },
     },
   );
 }
